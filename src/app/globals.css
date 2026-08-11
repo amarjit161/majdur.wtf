@@ -1,26 +1,106 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #17110d;
+  --foreground: #f3e1c0;
+
+  /* Labour Chowk palette */
+  --color-brick: #a5322a;
+  --color-brick-dark: #7a2420;
+  --color-burnt: #c1541e;
+  --color-mustard: #e0a526;
+  --color-mustard-light: #f0c65a;
+  --color-cream: #f3e1c0;
+  --color-charcoal: #17110d;
+  --color-darkbrown: #3a2318;
+  --color-mutedgreen: #4b6b4e;
+  --color-dustyblue: #4c6b80;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-brick: var(--color-brick);
+  --color-brick-dark: var(--color-brick-dark);
+  --color-burnt: var(--color-burnt);
+  --color-mustard: var(--color-mustard);
+  --color-mustard-light: var(--color-mustard-light);
+  --color-cream: var(--color-cream);
+  --color-charcoal: var(--color-charcoal);
+  --color-darkbrown: var(--color-darkbrown);
+  --color-mutedgreen: var(--color-mutedgreen);
+  --color-dustyblue: var(--color-dustyblue);
+
+  --font-brush: var(--font-luckiest-guy);
+  --font-devanagari: var(--font-yatra-one);
+  --font-hindi: var(--font-hind);
+  --font-sans: var(--font-poppins);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* Hand-painted title texture: layered text-shadow gives the brush strokes
+   a slightly rough, uneven edge instead of flat vector type. */
+.brush-title {
+  font-family: var(--font-brush), cursive;
+  text-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.15),
+    0 6px 14px rgba(0, 0, 0, 0.45);
+  -webkit-text-stroke: 1.5px rgba(23, 17, 13, 0.35);
+  letter-spacing: 0.01em;
+}
+
+.devanagari-script {
+  font-family: var(--font-devanagari), serif;
+}
+
+.hindi-text {
+  font-family: var(--font-hindi), sans-serif;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  scrollbar-width: none;
+}
+
+/* Exact visible-viewport height, with a fallback for browsers/WebViews
+   that don't understand dvh yet: an unsupported value here is a parse
+   error on just that one line, so it's dropped and the 100vh above it
+   stands. Tailwind's h-dvh utility alone has no such fallback. */
+.h-viewport {
+  height: 100vh;
+  height: 100dvh;
+}
+
+@keyframes slow-pan {
+  0% {
+    transform: scale(1.04) translate(0, 0);
+  }
+  50% {
+    transform: scale(1.08) translate(-0.6%, -0.4%);
+  }
+  100% {
+    transform: scale(1.04) translate(0, 0);
+  }
+}
+
+.animate-slow-pan {
+  animation: slow-pan 40s ease-in-out infinite;
+}
+
+@keyframes eq-bar {
+  0%,
+  100% {
+    transform: scaleY(0.25);
+  }
+  50% {
+    transform: scaleY(1);
+  }
 }

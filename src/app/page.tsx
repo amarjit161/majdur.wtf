@@ -1,69 +1,82 @@
+"use client";
+
 import Image from "next/image";
+import TopBar from "@/components/TopBar";
+import TitleBlock from "@/components/TitleBlock";
+import MusicPlayer from "@/components/MusicPlayer";
+import { usePresence } from "@/hooks/usePresence";
+import { usePlaylist } from "@/hooks/usePlaylist";
+import { usePlaybackSync } from "@/hooks/usePlaybackSync";
+
+const YT_CONTAINER_ID = "majdur-yt-player";
 
 export default function Home() {
+  const onlineCount = usePresence();
+  const { songs, loading, configured } = usePlaylist();
+  const {
+    currentSong,
+    isPlaying,
+    isBuffering,
+    isReady,
+    hasJoined,
+    currentTime,
+    duration,
+    shuffle,
+    repeat,
+    actions,
+    setVolume,
+  } = usePlaybackSync(songs, YT_CONTAINER_ID);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
+    <main className="h-viewport relative w-full overflow-hidden bg-charcoal">
+      <div className="absolute inset-0 bg-charcoal">
         <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
+          src="/labour-chowk-bg.png"
+          alt="Illustrated Indian labour chowk street scene at dusk, with a red-brick tea stall, a street barber, workers sitting and talking, a bicycle, and banana trees"
+          fill
           priority
+          quality={85}
+          sizes="100vw"
+          className="object-contain sm:object-cover"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </div>
+      {/* The artwork has its own title/clock/player painted into it, which
+          won't line up pixel-for-pixel with the real, live UI on top at
+          every screen size. These scrims dim those baked-in strips so the
+          real header pills and player read as the UI, not a duplicate. */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-charcoal" />
+      <div className="pointer-events-none absolute inset-x-0 top-16 h-24 bg-gradient-to-b from-charcoal to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-charcoal" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-40 h-64 bg-gradient-to-t from-charcoal to-transparent" />
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 60% 46% at 50% 42%, rgba(10,7,5,0.35) 0%, rgba(10,7,5,0.18) 55%, transparent 80%)",
+        }}
+      />
+
+      <div className="relative z-10 flex h-full flex-col overflow-hidden">
+        <TopBar onlineCount={onlineCount} currentSong={currentSong} />
+        <TitleBlock onJoin={actions.togglePlay} hasJoined={hasJoined} />
+      </div>
+
+      <MusicPlayer
+        containerId={YT_CONTAINER_ID}
+        song={currentSong}
+        isPlaying={isPlaying}
+        isBuffering={isBuffering}
+        isReady={isReady}
+        loading={loading}
+        configured={configured}
+        hasSongs={songs.length > 0}
+        currentTime={currentTime}
+        duration={duration}
+        shuffle={shuffle}
+        repeat={repeat}
+        actions={actions}
+        setVolume={setVolume}
+      />
+    </main>
   );
 }
