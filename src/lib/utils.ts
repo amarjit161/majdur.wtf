@@ -15,25 +15,33 @@ export function parseISODuration(iso: string | undefined): number {
   return hours * 3600 + minutes * 60 + seconds;
 }
 
-/** Old Bollywood playlists often title videos "Song Name - Singer Name".
- * Split on common separators to guess a nicer artist credit, falling back
- * to the channel name when no pattern is found. */
+/** Old Bollywood playlists often title videos "Song Name - Singer Name", but
+ * just as often dump a pile of tags after the song name instead, e.g.
+ * "Song Name | Movie | Actor 1 | Actor 2 | Romantic Song". Only trust a split
+ * as a real artist credit when it yields exactly one clean remainder with no
+ * further separators — otherwise fall back to the channel name, which for
+ * auto-generated "<Artist> - Topic" channels is stripped down to the artist
+ * name itself. */
 export function splitTitleArtist(
   rawTitle: string,
   channelTitle: string
 ): { title: string; artist: string } {
   const cleaned = rawTitle.replace(/\s+/g, " ").trim();
+  const cleanChannel = channelTitle.replace(/\s*-\s*Topic$/i, "").trim() || "Unknown";
   const separators = [" - ", " – ", " — ", " | "];
+
   for (const sep of separators) {
-    if (cleaned.includes(sep)) {
-      const [first, ...rest] = cleaned.split(sep);
-      const remainder = rest.join(sep).trim();
-      if (first.trim() && remainder) {
-        return { title: first.trim(), artist: remainder };
-      }
-    }
+    if (!cleaned.includes(sep)) continue;
+    const [first, ...rest] = cleaned.split(sep);
+    const title = first.trim();
+    const remainder = rest.join(sep).trim();
+    if (!title || !remainder) continue;
+
+    const hasFurtherSeparators = separators.some((s) => remainder.includes(s));
+    return { title, artist: hasFurtherSeparators ? cleanChannel : remainder };
   }
-  return { title: cleaned, artist: channelTitle };
+
+  return { title: cleaned, artist: cleanChannel };
 }
 
 export function getOrCreateAnonId(): string {

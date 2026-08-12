@@ -101,6 +101,15 @@ export function VolumeIcon({ className, level = 1 }: IconProps & { level?: numbe
   );
 }
 
+export function YouTubeIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <circle cx="12" cy="12" r="12" fill="#FF0000" />
+      <path d="M9.5 8v8l7-4-7-4Z" fill="white" />
+    </svg>
+  );
+}
+
 export function ExternalLinkIcon({ className }: IconProps) {
   return (
     <svg

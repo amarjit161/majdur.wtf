@@ -4,7 +4,6 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import Equalizer from "./Equalizer";
 import {
-  ExternalLinkIcon,
   NextIcon,
   PauseIcon,
   PlayIcon,
@@ -12,6 +11,7 @@ import {
   RepeatIcon,
   ShuffleIcon,
   VolumeIcon,
+  YouTubeIcon,
 } from "./icons";
 import { cn, formatTime } from "@/lib/utils";
 import type { RepeatMode, Song } from "@/lib/types";
@@ -137,23 +137,45 @@ export default function MusicPlayer({
         ) : (
           <div className="flex flex-col gap-2 px-3 py-3 sm:px-5 sm:py-4">
             <div className="flex items-center gap-3 sm:gap-4">
-              {/* Artwork slot — this IS the live official YouTube player,
-                  kept visible (not display:none) so YouTube attribution
-                  stays intact while our custom controls drive it. */}
-              <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-black/40 ring-1 ring-white/10 sm:h-16 sm:w-16 sm:rounded-2xl">
-                <div id={containerId} className="h-full w-full" />
-                {(!isReady || isBuffering) && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-mustard border-t-transparent" />
-                  </div>
+              {/* Artwork slot — the inner circle IS the live official
+                  YouTube player, kept visible (not display:none) so YouTube
+                  attribution stays intact while our custom controls drive
+                  it. It stays upright; only the decorative grooved ring
+                  around it spins, as a "still playing" cue. */}
+              <div className="relative h-12 w-12 shrink-0 sm:h-16 sm:w-16">
+                <div
+                  className={cn(
+                    "absolute inset-0 rounded-full border-2 border-dashed border-mustard/50",
+                    isPlaying && "animate-vinyl-spin"
+                  )}
+                  aria-hidden="true"
+                />
+                <div className="absolute inset-[3px] overflow-hidden rounded-full bg-black/40 ring-1 ring-white/10">
+                  <div id={containerId} className="h-full w-full" />
+                  {(!isReady || isBuffering) && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-mustard border-t-transparent" />
+                    </div>
+                  )}
+                </div>
+                {song && (
+                  <a
+                    href={`https://www.youtube.com/watch?v=${song.videoId}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Watch on YouTube"
+                    className="absolute -bottom-0.5 -right-0.5 rounded-full ring-2 ring-charcoal"
+                  >
+                    <YouTubeIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+                  </a>
                 )}
               </div>
 
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-cream sm:text-base">
+                <p className="truncate text-sm font-semibold text-cream sm:text-base" title={song?.title}>
                   {song?.title ?? "Loading…"}
                 </p>
-                <p className="truncate text-xs text-cream/60 sm:text-sm">
+                <p className="truncate text-xs text-cream/60 sm:text-sm" title={song?.artist}>
                   {song?.artist ?? ""}
                 </p>
                 <p className="mt-0.5 hidden text-[11px] tabular-nums text-cream/40 sm:block">
@@ -259,9 +281,10 @@ export default function MusicPlayer({
                     target="_blank"
                     rel="noopener noreferrer"
                     title="Watch on YouTube"
-                    className="text-cream/50 transition hover:text-cream"
+                    className="flex items-center gap-1.5 text-cream/60 transition hover:text-cream"
                   >
-                    <ExternalLinkIcon className="h-4 w-4" />
+                    <YouTubeIcon className="h-4 w-4" />
+                    <span className="text-xs">YouTube</span>
                   </a>
                 )}
               </div>

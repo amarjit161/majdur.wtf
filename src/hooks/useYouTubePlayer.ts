@@ -44,12 +44,14 @@ interface UseYouTubePlayerOptions {
   containerId: string;
   onEnded?: () => void;
   onPlayingChange?: (isPlaying: boolean, currentTime: number) => void;
+  onError?: () => void;
 }
 
 export function useYouTubePlayer({
   containerId,
   onEnded,
   onPlayingChange,
+  onError,
 }: UseYouTubePlayerOptions): YouTubePlayerApi {
   const playerRef = useRef<YT.Player | null>(null);
   const [isReady, setIsReady] = useState(false);
@@ -61,10 +63,12 @@ export function useYouTubePlayer({
   // Keep the latest callbacks without re-creating the player on every render.
   const onEndedRef = useRef(onEnded);
   const onPlayingChangeRef = useRef(onPlayingChange);
+  const onErrorRef = useRef(onError);
   useEffect(() => {
     onEndedRef.current = onEnded;
     onPlayingChangeRef.current = onPlayingChange;
-  }, [onEnded, onPlayingChange]);
+    onErrorRef.current = onError;
+  }, [onEnded, onPlayingChange, onError]);
 
   useEffect(() => {
     let cancelled = false;
@@ -105,6 +109,16 @@ export function useYouTubePlayer({
               onPlayingChangeRef.current?.(false, time);
               onEndedRef.current?.();
             }
+          },
+          // Codes 100/101/150 mean the video is missing or the owner has
+          // blocked embedded playback (common for label-owned Bollywood
+          // uploads even when the Data API reports embeddable: true) — skip
+          // it instead of leaving YouTube's broken-player UI on screen.
+          onError: () => {
+            if (cancelled) return;
+            setIsPlaying(false);
+            setIsBuffering(false);
+            onErrorRef.current?.();
           },
         },
       });

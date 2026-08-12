@@ -30,6 +30,12 @@ export default function Home() {
   return (
     <main className="h-viewport relative w-full overflow-hidden bg-charcoal">
       <div className="absolute inset-0 bg-charcoal">
+        {/* Always full-bleed (object-cover), never letterboxed — the artwork
+            has its own fake clock/online/player UI baked in near its top and
+            bottom edges, hidden by the scrims below. Those scrims are pinned
+            to the real viewport edges, so they only line up correctly when
+            the image itself is edge-to-edge; shrinking it to avoid title
+            cropping would uncover the baked-in fake UI instead. */}
         <Image
           src="/labour-chowk-bg.png"
           alt="Illustrated Indian labour chowk street scene at dusk, with a red-brick tea stall, a street barber, workers sitting and talking, a bicycle, and banana trees"
@@ -37,7 +43,7 @@ export default function Home() {
           priority
           quality={85}
           sizes="100vw"
-          className="object-contain sm:object-cover"
+          className="object-cover"
         />
       </div>
       {/* The artwork has its own title/clock/player painted into it, which
@@ -56,8 +62,24 @@ export default function Home() {
         }}
       />
 
+      {/* Below the sm breakpoint, object-cover crops the image's *width* to
+          fill a narrow phone screen (its height already matches the
+          viewport 1:1), which cuts into the baked-in "LABOUR CHOWK" title —
+          there's no crop that keeps a title that wide fully on screen. Hide
+          that cropped title behind a scrim and render it live instead, so it
+          reflows to fit instead of clipping. Desktop/landscape keeps the
+          baked-in artwork title as-is since it's never cropped there. */}
+      <div className="pointer-events-none absolute inset-x-0 top-[19%] flex flex-col sm:hidden">
+        <div className="flex flex-col items-center gap-1 bg-charcoal px-6 pt-8 pb-10 text-center">
+          <p className="devanagari-script text-sm text-mustard-light/90">पुराने गाने, नई महफ़िल</p>
+          <h1 className="brush-title text-5xl leading-[0.9] text-cream">LABOUR</h1>
+          <h1 className="brush-title text-5xl leading-[0.9] text-mustard">CHOWK</h1>
+        </div>
+        <div className="h-20 bg-gradient-to-b from-charcoal to-transparent" />
+      </div>
+
       <div className="relative z-10 flex h-full flex-col overflow-hidden">
-        <TopBar onlineCount={onlineCount} currentSong={currentSong} />
+        <TopBar onlineCount={onlineCount} />
         <TitleBlock onJoin={actions.togglePlay} hasJoined={hasJoined} />
       </div>
 
