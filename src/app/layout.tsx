@@ -48,13 +48,20 @@ export const metadata: Metadata = {
     description:
       "MAJDUR.WTF — पुराने हिंदी गाने सुनो, लोगों के साथ जुड़ो और अपनी महफ़िल बनाओ।",
   },
+  // The page mixes Hindi and English content, which makes Chrome/Edge
+  // unsure of the language and pop the "Translate this page?" prompt on
+  // every visit — this opts out of that browser-level auto-translate.
+  other: {
+    google: "notranslate",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="hi"
-      className={`${poppins.variable} ${hind.variable} ${yatraOne.variable} ${luckiestGuy.variable} h-full antialiased`}
+      translate="no"
+      className={`${poppins.variable} ${hind.variable} ${yatraOne.variable} ${luckiestGuy.variable} notranslate h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-charcoal text-cream">{children}</body>
     </html>

@@ -7,6 +7,8 @@ export interface Song {
   channelTitle: string;
   durationSeconds: number;
   position: number;
+  spotifyUrl?: string;
+  youtubeMusicUrl?: string;
 }
 
 export interface PlaylistResponse {

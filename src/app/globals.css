@@ -105,18 +105,27 @@ body {
   }
 }
 
-@keyframes vinyl-spin {
+@keyframes cd-spin {
   to {
     transform: rotate(360deg);
   }
 }
 
-.animate-vinyl-spin {
-  animation: vinyl-spin 4s linear infinite;
+/* Base animation is always present so play/pause only ever toggles
+   animation-play-state — never re-adds the animation — which is what lets
+   the disc freeze at its current angle on pause and resume from there
+   instead of snapping back to 0deg. */
+.cd-disc {
+  animation: cd-spin 4s linear infinite;
+  animation-play-state: paused;
+}
+
+.cd-disc.is-spinning {
+  animation-play-state: running;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-vinyl-spin {
+  .cd-disc {
     animation: none;
   }
 }

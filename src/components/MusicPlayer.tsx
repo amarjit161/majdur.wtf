@@ -40,6 +40,18 @@ interface MusicPlayerProps {
   setVolume: (v: number) => void;
 }
 
+/** Purely informational "audio source" attribution — not a link, not a
+ * button, just a subtle icon (+ optional label) so the player reads as a
+ * premium music player with YouTube as its source, not a YouTube embed. */
+function YouTubeSourceBadge({ className, showLabel }: { className?: string; showLabel?: boolean }) {
+  return (
+    <span className={cn("flex items-center gap-1.5 text-cream/40", className)} title="Source: YouTube">
+      <YouTubeIcon className="h-4 w-4" />
+      {showLabel && <span className="text-xs">YouTube</span>}
+    </span>
+  );
+}
+
 function ProgressBar({
   currentTime,
   duration,
@@ -137,27 +149,45 @@ export default function MusicPlayer({
         ) : (
           <div className="flex flex-col gap-2 px-3 py-3 sm:px-5 sm:py-4">
             <div className="flex items-center gap-3 sm:gap-4">
-              {/* Artwork slot — the inner circle IS the live official
-                  YouTube player, kept visible (not display:none) so YouTube
-                  attribution stays intact while our custom controls drive
-                  it. It stays upright; only the decorative grooved ring
-                  around it spins, as a "still playing" cue. */}
+              {/* Artwork slot — the live official YouTube player stays
+                  mounted and rendered (not display:none) underneath so
+                  YouTube attribution/policy requirements stay intact (the
+                  "Watch on YouTube" badge below is the visible attribution
+                  link); the real album art spins on top as the CD face. */}
               <div className="relative h-12 w-12 shrink-0 sm:h-16 sm:w-16">
+                <div className="absolute inset-0 overflow-hidden rounded-full">
+                  <div id={containerId} className="h-full w-full" />
+                </div>
+
                 <div
                   className={cn(
-                    "absolute inset-0 rounded-full border-2 border-dashed border-mustard/50",
-                    isPlaying && "animate-vinyl-spin"
+                    "cd-disc absolute inset-0 rounded-full bg-black shadow-lg shadow-black/50 ring-1 ring-white/10",
+                    isPlaying && "is-spinning"
                   )}
                   aria-hidden="true"
-                />
-                <div className="absolute inset-[3px] overflow-hidden rounded-full bg-black/40 ring-1 ring-white/10">
-                  <div id={containerId} className="h-full w-full" />
-                  {(!isReady || isBuffering) && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-mustard border-t-transparent" />
-                    </div>
-                  )}
+                >
+                  <div className="absolute inset-[8%] overflow-hidden rounded-full bg-charcoal">
+                    {song?.thumbnail ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={song.thumbnail}
+                        alt=""
+                        draggable={false}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : null}
+                    <div className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-br from-white/25 via-transparent to-transparent" />
+                  </div>
+                  <div className="pointer-events-none absolute left-1/2 top-1/2 h-[24%] w-[24%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-charcoal ring-1 ring-black/70">
+                    <div className="absolute inset-[22%] rounded-full bg-white/15" />
+                  </div>
                 </div>
+
+                {(!isReady || isBuffering) && (
+                  <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40">
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-mustard border-t-transparent" />
+                  </div>
+                )}
                 {song && (
                   <a
                     href={`https://www.youtube.com/watch?v=${song.videoId}`}
@@ -258,6 +288,7 @@ export default function MusicPlayer({
                 <button onClick={actions.next} className="rounded-full p-1.5 text-cream/80" title="Next">
                   <NextIcon className="h-5 w-5" />
                 </button>
+                {song && <YouTubeSourceBadge className="ml-1" />}
               </div>
 
               <div className="hidden items-center gap-3 border-l border-white/10 pl-3 sm:flex">
@@ -275,18 +306,7 @@ export default function MusicPlayer({
                     aria-label="Volume"
                   />
                 </div>
-                {song && (
-                  <a
-                    href={`https://www.youtube.com/watch?v=${song.videoId}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title="Watch on YouTube"
-                    className="flex items-center gap-1.5 text-cream/60 transition hover:text-cream"
-                  >
-                    <YouTubeIcon className="h-4 w-4" />
-                    <span className="text-xs">YouTube</span>
-                  </a>
-                )}
+                {song && <YouTubeSourceBadge className="ml-1" showLabel />}
               </div>
             </div>
 
